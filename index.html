@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>文字数かさ増しツール</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --surface: #ffffff;
+        --text: #202124;
+        --muted: #5f6368;
+        --line: #dadce0;
+        --line-strong: #c7c9cc;
+        --blue: #1a73e8;
+        --blue-hover: #1765cc;
+        --blue-soft: #e8f0fe;
+        --green: #188038;
+        --red: #d93025;
+        --shadow: 0 1px 2px rgba(60, 64, 67, 0.12), 0 2px 6px rgba(60, 64, 67, 0.15);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 0%, rgba(66, 133, 244, 0.08), transparent 28rem),
+          radial-gradient(circle at 88% 5%, rgba(52, 168, 83, 0.06), transparent 26rem),
+          var(--bg);
+        color: var(--text);
+        font-family: Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+        min-height: 100svh;
+      }
+
+      .page {
+        width: min(100%, 1080px);
+        margin: 0 auto;
+        padding: 28px 24px 48px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        min-height: 48px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: conic-gradient(from 30deg, #4285f4, #34a853, #fbbc04, #ea4335, #4285f4);
+        color: #fff;
+        font-size: 16px;
+        box-shadow: 0 1px 2px rgba(60, 64, 67, 0.22);
+      }
+
+      .privacy-note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: right;
+      }
+
+      main {
+        display: grid;
+        gap: 28px;
+        padding-top: 56px;
+      }
+
+      .hero {
+        text-align: center;
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(34px, 7vw, 68px);
+        line-height: 1.06;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+
+      .google-colors span:nth-child(1) {
+        color: #4285f4;
+      }
+
+      .google-colors span:nth-child(2) {
+        color: #ea4335;
+      }
+
+      .google-colors span:nth-child(3) {
+        color: #fbbc04;
+      }
+
+      .google-colors span:nth-child(4) {
+        color: #4285f4;
+      }
+
+      .google-colors span:nth-child(5) {
+        color: #34a853;
+      }
+
+      .google-colors span:nth-child(6) {
+        color: #ea4335;
+      }
+
+      .lead {
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.7;
+        max-width: 680px;
+      }
+
+      .tool {
+        display: grid;
+        gap: 18px;
+        width: min(100%, 920px);
+        margin: 8px auto 0;
+      }
+
+      .search-shell {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .search-shell:focus-within {
+        border-color: transparent;
+        box-shadow: 0 1px 3px rgba(60, 64, 67, 0.18), 0 6px 16px rgba(60, 64, 67, 0.18);
+        transform: translateY(-1px);
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        gap: 14px;
+        padding: 18px 20px 14px;
+      }
+
+      label {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      textarea,
+      input,
+      select {
+        font: inherit;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 146px;
+        resize: vertical;
+        border: 0;
+        outline: 0;
+        color: var(--text);
+        background: transparent;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+
+      textarea::placeholder {
+        color: #9aa0a6;
+      }
+
+      .counter {
+        min-width: 118px;
+        padding-top: 26px;
+        text-align: right;
+      }
+
+      .counter-number {
+        display: block;
+        font-size: 30px;
+        line-height: 1;
+        color: var(--blue);
+        font-weight: 700;
+      }
+
+      .counter-label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 5px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: minmax(150px, 0.8fr) minmax(150px, 0.8fr) minmax(130px, 0.7fr) auto;
+        gap: 12px;
+        align-items: end;
+        border-top: 1px solid var(--line);
+        padding: 14px 20px 18px;
+      }
+
+      .field-wide {
+        grid-column: 1 / -1;
+      }
+
+      input,
+      select {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+        padding: 0 12px;
+        outline: 0;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 3px var(--blue-soft);
+      }
+
+      .select-long {
+        min-height: 48px;
+        padding-right: 42px;
+        text-overflow: ellipsis;
+      }
+
+      button {
+        min-height: 44px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--blue);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        padding: 0 22px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(26, 115, 232, 0.28);
+        transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      button:hover {
+        background: var(--blue-hover);
+        box-shadow: 0 3px 8px rgba(26, 115, 232, 0.28);
+        transform: translateY(-1px);
+      }
+
+      button:active {
+        transform: translateY(0);
+      }
+
+      .status {
+        min-height: 22px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+      }
+
+      .status.success {
+        color: var(--green);
+      }
+
+      .status.error {
+        color: var(--red);
+      }
+
+      .status.info {
+        color: var(--blue);
+      }
+
+      .result-wrap {
+        display: grid;
+        gap: 10px;
+      }
+
+      .result-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 8px;
+      }
+
+      .result-title {
+        margin: 0;
+        font-size: 15px;
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .result-meta {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        text-align: right;
+      }
+
+      .result-box {
+        min-height: 136px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: #f8fafd;
+        padding: 18px 20px;
+        cursor: copy;
+        transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+      }
+
+      .result-box:hover,
+      .result-box:focus {
+        border-color: var(--line-strong);
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(60, 64, 67, 0.14);
+      }
+
+      .result-box[readonly] {
+        color: var(--text);
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 10px;
+      }
+
+      .detail {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+      }
+
+      .detail strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 6px;
+      }
+
+      .detail p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 760px) {
+        .page {
+          padding: 18px 16px 34px;
+        }
+
+        header {
+          align-items: flex-start;
+        }
+
+        .privacy-note {
+          max-width: 160px;
+        }
+
+        main {
+          padding-top: 42px;
+        }
+
+        .input-row,
+        .controls,
+        .details {
+          grid-template-columns: 1fr;
+        }
+
+        .counter {
+          min-width: 0;
+          padding-top: 0;
+          text-align: left;
+          display: flex;
+          align-items: baseline;
+          gap: 8px;
+        }
+
+        .counter-number {
+          font-size: 24px;
+        }
+
+        .result-head {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 4px;
+        }
+
+        .result-meta {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <div class="brand" aria-label="文字数かさ増しツール">
+          <span class="brand-mark" aria-hidden="true">0</span>
+          <span>Invisible Count</span>
+        </div>
+        <p class="privacy-note">入力内容はブラウザ内だけで処理されます</p>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="title">
+          <h1 id="title" class="google-colors" aria-label="文字数かさ増し">
+            <span>文</span><span>字</span><span>数</span><span>か</span><span>さ</span><span>増</span>し
+          </h1>
+          <p class="lead">文章の先頭に見えない文字を追加して、表示を変えずに指定した文字数へ近づけます。</p>
+        </section>
+
+        <section class="tool" aria-label="文字数かさ増しフォーム">
+          <div class="search-shell">
+            <div class="input-row">
+              <div>
+                <label for="sourceText">元の文章</label>
+                <textarea id="sourceText" placeholder="ここに文章を入力してください"></textarea>
+              </div>
+              <div class="counter" aria-live="polite">
+                <span id="currentCount" class="counter-number">0</span>
+                <span id="currentLabel" class="counter-label">現在の文字数</span>
+              </div>
+            </div>
+
+            <div class="controls">
+              <div>
+                <label for="targetCount">最終的にしたい数</label>
+                <input id="targetCount" type="number" min="0" inputmode="numeric" placeholder="例: 1000" />
+              </div>
+              <div>
+                <label for="boostMode">カウント方式</label>
+                <select id="boostMode">
+                  <option value="chars">文字数として増やす</option>
+                  <option value="words">Wordの単語数として増やす</option>
+                </select>
+              </div>
+              <div>
+                <label for="insertPosition">追加位置</label>
+                <select id="insertPosition">
+                  <option value="end">文末</option>
+                  <option value="start">文頭</option>
+                </select>
+              </div>
+              <button id="generateButton" type="button">実行</button>
+              <div class="field-wide">
+                <label for="invisibleChar">埋め込む見えない文字</label>
+                <select id="invisibleChar" class="select-long">
+                  <option value="‍">U+200D Zero Width Joiner（Wordで使用可）</option>
+                  <option value="‬">U+202C Pop Directional Formatting（英語Word単語数向け・ゼロ幅）</option>
+                  <option value="​">U+200B Zero Width Space</option>
+                  <option value="‌">U+200C Zero Width Non-Joiner</option>
+                  <option value="⁠">U+2060 Word Joiner</option>
+                  <option value="﻿">U+FEFF Zero Width No-Break Space</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <p id="status" class="status" role="status" aria-live="polite">目標文字数を入力して実行してください。</p>
+
+          <div class="result-wrap">
+            <div class="result-head">
+              <p class="result-title">生成結果</p>
+              <p id="resultMeta" class="result-meta">クリックでコピー</p>
+            </div>
+            <textarea id="resultText" class="result-box" readonly placeholder="生成した文章がここに表示されます"></textarea>
+          </div>
+
+          <div class="details" aria-label="機能の要点">
+            <div class="detail">
+              <strong>即時計測</strong>
+              <p>入力中の文字数をリアルタイムで表示します。</p>
+            </div>
+            <div class="detail">
+              <strong>種類を選択</strong>
+              <p>Wordで使える候補はU+200Dとして明示しています。</p>
+            </div>
+            <div class="detail">
+              <strong>クリックでコピー</strong>
+              <p>Word単語数モードでも見えないUnicodeだけをコピーします。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const sourceText = document.querySelector("#sourceText");
+      const currentCount = document.querySelector("#currentCount");
+      const currentLabel = document.querySelector("#currentLabel");
+      const targetCount = document.querySelector("#targetCount");
+      const boostMode = document.querySelector("#boostMode");
+      const invisibleChar = document.querySelector("#invisibleChar");
+      const insertPosition = document.querySelector("#insertPosition");
+      const generateButton = document.querySelector("#generateButton");
+      const resultText = document.querySelector("#resultText");
+      const resultMeta = document.querySelector("#resultMeta");
+      const status = document.querySelector("#status");
+
+      const countChars = (text) => Array.from(text).length;
+      const countWords = (text) => {
+        const tokens = text.match(/[A-Za-z0-9]+|[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}\p{Script=Hangul}]/gu) || [];
+        return tokens.length;
+      };
+
+      const setStatus = (message, type = "") => {
+        status.textContent = message;
+        status.className = `status ${type}`.trim();
+      };
+
+      const updateCurrentCount = () => {
+        const mode = boostMode.value;
+        const total = mode === "words" ? countWords(sourceText.value) : countChars(sourceText.value);
+        currentCount.textContent = total.toLocaleString("ja-JP");
+        currentLabel.textContent = mode === "words" ? "現在の単語数目安" : "現在の文字数";
+      };
+
+      const updateResultMeta = () => {
+        const total = countChars(resultText.value);
+        resultMeta.textContent = total > 0 ? `生成後 ${total.toLocaleString("ja-JP")} 文字・クリックでコピー` : "クリックでコピー";
+      };
+
+      const generateText = () => {
+        const original = sourceText.value;
+        const mode = boostMode.value;
+        const current = mode === "words" ? countWords(original) : countChars(original);
+        const target = Number.parseInt(targetCount.value, 10);
+
+        if (!Number.isFinite(target) || target < 0) {
+          resultText.value = original;
+          updateResultMeta();
+          setStatus("0以上の目標文字数を入力してください。", "error");
+          return;
+        }
+
+        const missing = target - current;
+
+        if (missing <= 0) {
+          resultText.value = original;
+          updateResultMeta();
+          const unit = mode === "words" ? "単語数" : "文字数";
+          setStatus(`追加不要です。現在の${unit}は目標以上です。`, "info");
+          return;
+        }
+
+        const padding = invisibleChar.value.repeat(missing);
+        resultText.value = insertPosition.value === "start" ? padding + original : original + padding;
+        updateResultMeta();
+        const positionLabel = insertPosition.value === "start" ? "先頭" : "文末";
+        const unit = mode === "words" ? "Word単語数" : "文字数";
+        setStatus(`${missing.toLocaleString("ja-JP")} ${unit}分の見えないUnicodeを${positionLabel}に追加しました。`, "success");
+      };
+
+      const copyResult = async () => {
+        if (!resultText.value) {
+          setStatus("コピーする生成結果がありません。", "error");
+          return;
+        }
+
+        try {
+          if (!navigator.clipboard) {
+            throw new Error("Clipboard API is unavailable.");
+          }
+
+          await navigator.clipboard.writeText(resultText.value);
+          setStatus("生成結果をクリップボードにコピーしました。", "success");
+        } catch (error) {
+          resultText.focus();
+          resultText.select();
+
+          try {
+            document.execCommand("copy");
+            setStatus("生成結果をクリップボードにコピーしました。", "success");
+          } catch (fallbackError) {
+            setStatus("自動コピーに失敗しました。選択された文章を手動でコピーしてください。", "error");
+          }
+        }
+      };
+
+      sourceText.addEventListener("input", updateCurrentCount);
+      boostMode.addEventListener("change", updateCurrentCount);
+      generateButton.addEventListener("click", generateText);
+      resultText.addEventListener("click", copyResult);
+
+      updateCurrentCount();
+      updateResultMeta();
+    </script>
+  </body>
+</html>
